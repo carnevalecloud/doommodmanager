@@ -1,0 +1,91 @@
+{
+  "gzdoomPath": "/usr/bin/gzdoom",
+  "iwadPath": "/home/pauljr/Downloads/DOOM2.WAD",
+  "iwadDirectory": "/home/pauljr/Games/Doom/IWADs",
+  "selectedIwad": "/home/pauljr/Games/Doom/IWADs/DOOM.WAD",
+  "modDirectory": "/home/pauljr/Games/Doom/Mods",
+  "saveDir": "",
+  "configFile": "",
+  "modProfiles": [
+    {
+      "name": "Test",
+      "mods": [
+        {
+          "name": "kdizd_12.pk3",
+          "path": "/home/pauljr/Downloads/Doom Mods/kdizd_12.pk3",
+          "type": "pk3",
+          "size": 24851052,
+          "modified": "2013-06-16T15:07:22.000Z"
+        },
+        {
+          "name": "brutalv22test4.pk3",
+          "path": "/home/pauljr/Downloads/Doom Mods/brutalv22test4.pk3",
+          "type": "pk3",
+          "size": 154711745,
+          "modified": "2024-09-13T23:44:38.000Z"
+        }
+      ],
+      "multiplayerMods": []
+    }
+  ],
+  "modMetadata": {
+    "brutalv22test4.pk3": {
+      "title": "Brutal Doom 22 Test 4",
+      "description": "",
+      "author": "",
+      "version": "",
+      "categories": [],
+      "tags": [],
+      "rating": 5,
+      "notes": "",
+      "image": "brutalv22test4_pk3_1756057044453.jpg"
+    },
+    "BackroomsRedux.wad": {
+      "title": "Backrooms Redux",
+      "description": "",
+      "author": "",
+      "version": "",
+      "categories": [],
+      "tags": [],
+      "rating": 0,
+      "notes": ""
+    },
+    "kdizd_12.pk3": {
+      "title": "Knee Deep in Zdoom",
+      "description": "",
+      "author": "",
+      "version": "",
+      "categories": [],
+      "tags": [],
+      "rating": 0,
+      "notes": ""
+    }
+  },
+  "multiplayerDefaults": {
+    "playerCount": 2,
+    "networkMode": 1,
+    "port": 5029,
+    "extratic": false,
+    "nolan": false,
+    "dup": 1
+  },
+  "serverHistory": [
+    {
+      "address": "10.0.0.6",
+      "port": 5029,
+      "lastConnected": "2025-08-23T15:31:03.975Z"
+    },
+    {
+      "address": "localhost",
+      "port": 5029,
+      "lastConnected": "2025-08-23T15:20:40.674Z"
+    },
+    {
+      "address": "192.168.0.1",
+      "port": 5029,
+      "lastConnected": "2025-08-23T15:18:53.153Z"
+    }
+  ],
+  "showBuiltinLauncher": true,
+  "nostartup": true
+}

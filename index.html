@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doom Mod Manager</title>
+    <link rel="stylesheet" href="dist/styles.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="h-full bg-gradient-to-br from-doom-darkgray to-doom-mediumgray text-doom-text font-sans overflow-hidden">
+    <div class="flex flex-col h-full">
+        <!-- Custom Title Bar -->
+        <div class="bg-doom-lightgray border-b-2 border-doom-border px-5 py-3 flex items-center justify-between drag-region select-none">
+            <div class="flex items-center gap-3">
+                <h1 class="text-xl font-bold text-white">Doom Mod Manager</h1>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="flex no-drag">
+                    <button id="minimizeBtn" class="w-8 h-8 flex items-center justify-center hover:bg-doom-mediumgray rounded transition-colors text-doom-text" title="Minimize">
+                        <i class="ph ph-minus text-sm"></i>
+                    </button>
+                    <button id="maximizeBtn" class="w-8 h-8 flex items-center justify-center hover:bg-doom-mediumgray rounded transition-colors text-doom-text" title="Maximize">
+                        <i class="ph ph-square text-sm"></i>
+                    </button>
+                    <button id="closeBtn" class="w-8 h-8 flex items-center justify-center hover:bg-red-600 rounded transition-colors text-doom-text hover:text-white" title="Close">
+                        <i class="ph ph-x text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex flex-1 overflow-hidden">
+            <!-- Sidebar -->
+            <div class="w-80 bg-doom-mediumgray border-r-2 border-doom-border p-5 overflow-y-auto">
+                <!-- Categories Section -->
+                <div class="mb-6 bg-doom-lightgray p-4 rounded-lg border border-doom-border">
+                    <h3 class="text-doom-red text-base font-medium mb-4 pb-1 border-b border-doom-border">Categories</h3>
+                    <select id="categoryFilter" class="w-full mb-3 bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                        <option value="">All Categories</option>
+                    </select>
+                    <button id="manageCategoriesBtn" class="w-full py-1.5 text-xs bg-doom-border hover:bg-gray-600 text-white rounded transition-colors">Manage Categories</button>
+                </div>
+
+                <!-- Mod Profiles Section -->
+                <div class="bg-doom-lightgray p-4 rounded-lg border border-doom-border">
+                    <h3 class="text-doom-red text-base font-medium mb-4 pb-1 border-b border-doom-border">Mod Profiles</h3>
+                    
+                    <select id="profileSelect" class="w-full mb-3 bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                        <option value="">Select Profile...</option>
+                    </select>
+                    
+                    <div class="flex gap-1 mb-3">
+                        <button id="saveProfileBtn" class="flex-1 py-1 text-xs bg-doom-border hover:bg-gray-600 text-white rounded transition-colors">Save</button>
+                        <button id="loadProfileBtn" class="flex-1 py-1 text-xs bg-doom-border hover:bg-gray-600 text-white rounded transition-colors">Load</button>
+                        <button id="deleteProfileBtn" class="flex-1 py-1 text-xs bg-danger hover:bg-dangerhover text-white rounded transition-colors">Delete</button>
+                    </div>
+                    
+                    <input type="text" id="newProfileName" placeholder="New profile name..." class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text placeholder-doom-textdim">
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="flex-1 p-5 overflow-y-auto">
+                <!-- Tab Navigation -->
+                <div class="mb-5 flex bg-doom-mediumgray rounded-lg border border-doom-border overflow-hidden">
+                    <button id="singleplayerTab" class="flex-1 py-3 px-4 bg-doom-lightgray text-doom-red font-medium border-r border-doom-border transition-colors hover:bg-doom-darkgray">Single Player</button>
+                    <button id="multiplayerTab" class="flex-1 py-3 px-4 text-doom-textdim font-medium transition-colors hover:bg-doom-darkgray">Multiplayer</button>
+                </div>
+
+                <!-- Single Player Content -->
+                <div id="singleplayerContent" class="space-y-5">
+                    <!-- Available Mods Section -->
+                    <div class="bg-doom-lightgray rounded-lg border border-doom-border min-h-80 relative">
+                        <div class="bg-doom-mediumgray p-4 border-b border-doom-border rounded-t-lg flex items-center justify-between">
+                            <h3 class="text-doom-red text-base font-medium">Available Mods</h3>
+                            <div class="flex items-center gap-3">
+                                <input type="text" id="searchMods" placeholder="Search mods..." class="w-48 bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text placeholder-doom-textdim">
+                                <select id="filterType" class="w-24 bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                                    <option value="">All Types</option>
+                                    <option value="wad">WAD</option>
+                                    <option value="pk3">PK3</option>
+                                    <option value="zip">ZIP</option>
+                                </select>
+                                <button id="batchEditBtn" class="px-3 py-1.5 text-xs bg-doom-blue hover:bg-doom-bluelight text-white rounded transition-colors">Batch Edit</button>
+                            </div>
+                        </div>
+                        <div id="availableMods" class="p-4 overflow-y-auto drop-zone" style="height: calc(100% - 65px);"></div>
+                        
+                        <!-- Drag and Drop Overlay -->
+                        <div id="dropOverlay" class="absolute inset-0 bg-doom-red bg-opacity-90 border-4 border-dashed border-white rounded-lg hidden items-center justify-center z-10">
+                            <div class="text-center text-white">
+                                <div class="text-6xl mb-4">📁</div>
+                                <div class="text-xl font-bold mb-2">Drop PK3 or WAD files here</div>
+                                <div class="text-sm opacity-75">Files will be copied to your mod directory</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selected Mods Section -->
+                    <div class="bg-doom-lightgray rounded-lg border border-doom-border min-h-80">
+                        <div class="bg-doom-mediumgray p-4 border-b border-doom-border rounded-t-lg flex items-center justify-between">
+                            <h3 class="text-doom-red text-base font-medium">Selected Mods (Load Order)</h3>
+                            <button id="clearSelectedBtn" class="px-3 py-1.5 text-xs bg-danger hover:bg-dangerhover text-white rounded transition-colors">Clear All</button>
+                        </div>
+                        <div id="selectedMods" class="p-4 overflow-y-auto selected-mods" style="height: calc(100% - 65px);"></div>
+                    </div>
+                </div>
+
+                <!-- Multiplayer Content -->
+                <div id="multiplayerContent" class="hidden space-y-5">
+                    <!-- Multiplayer Mode Selection -->
+                    <div class="bg-doom-lightgray rounded-lg border border-doom-border p-5">
+                        <h3 class="text-doom-red text-lg font-medium mb-4 flex items-center gap-2">
+                            <span>🎮</span> Multiplayer Mode
+                        </h3>
+                        <div class="grid grid-cols-3 gap-3">
+                            <button id="hostModeBtn" class="multiplayerModeBtn py-3 px-4 bg-doom-red hover:bg-doom-darkred text-white rounded font-medium transition-colors border-2 border-doom-red">
+                                <div class="text-center">
+                                    <div class="text-lg mb-1">🌐</div>
+                                    <div class="font-medium">Host Game</div>
+                                    <div class="text-xs opacity-75">Start & play</div>
+                                </div>
+                            </button>
+                            <button id="joinModeBtn" class="multiplayerModeBtn py-3 px-4 bg-doom-mediumgray hover:bg-doom-darkgray text-doom-text rounded font-medium transition-colors border-2 border-doom-border">
+                                <div class="text-center">
+                                    <div class="text-lg mb-1">🔗</div>
+                                    <div class="font-medium">Join Game</div>
+                                    <div class="text-xs opacity-75">Connect & play</div>
+                                </div>
+                            </button>
+                            <button id="dedicatedModeBtn" class="multiplayerModeBtn py-3 px-4 bg-doom-mediumgray hover:bg-doom-darkgray text-doom-text rounded font-medium transition-colors border-2 border-doom-border">
+                                <div class="text-center">
+                                    <div class="text-lg mb-1">🖥️</div>
+                                    <div class="font-medium">Host Only</div>
+                                    <div class="text-xs opacity-75">Server mode</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Host Game Panel -->
+                    <div id="hostGamePanel" class="bg-doom-lightgray rounded-lg border border-doom-border p-5">
+                        <h3 class="text-doom-red text-lg font-medium mb-4 flex items-center gap-2">
+                            <span>🌐</span> Host Game Configuration
+                        </h3>
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-doom-textdim mb-1">Player Count:</label>
+                                <select id="playerCount" class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                                    <option value="2">2 Players</option>
+                                    <option value="3">3 Players</option>
+                                    <option value="4" selected>4 Players</option>
+                                    <option value="6">6 Players</option>
+                                    <option value="8">8 Players</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-doom-textdim mb-1">Network Mode:</label>
+                                <select id="networkMode" class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                                    <option value="0">Peer-to-Peer</option>
+                                    <option value="1" selected>Master/Slave</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-doom-textdim mb-1">Port:</label>
+                                <input type="number" id="hostPort" value="5029" min="1024" max="65535" class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-doom-textdim mb-1">Game Mode:</label>
+                                <select id="gameMode" class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                                    <option value="">Cooperative</option>
+                                    <option value="+altdeath">Deathmatch (Alt)</option>
+                                    <option value="+deathmatch">Deathmatch</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="bg-doom-mediumgray p-3 rounded border border-doom-border mb-4">
+                            <p class="text-xs text-doom-textdim mb-2">🔄 <strong>Host & Play:</strong> You will join the game and play while hosting</p>
+                            <p class="text-xs text-doom-textdim">ℹ️ Other players connect to your IP address: <span id="hostIpDisplay" class="text-doom-text font-mono">Detecting...</span></p>
+                        </div>
+                        <button id="hostGameBtn" class="w-full py-2 bg-doom-red hover:bg-doom-darkred text-white rounded font-medium transition-colors">Start Host & Play</button>
+                    </div>
+
+                    <!-- Join Game Panel -->
+                    <div id="joinGamePanel" class="hidden bg-doom-lightgray rounded-lg border border-doom-border p-5">
+                        <h3 class="text-doom-red text-lg font-medium mb-4 flex items-center gap-2">
+                            <span>🔗</span> Join Game Configuration
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-doom-textdim mb-1">Server IP/Hostname:</label>
+                                <input type="text" id="serverAddress" placeholder="192.168.1.100 or hostname" class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text placeholder-doom-textdim">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-doom-textdim mb-1">Port:</label>
+                                <input type="number" id="joinPort" value="5029" min="1024" max="65535" class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-doom-textdim mb-1">Recent Servers:</label>
+                                <select id="recentServers" class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                                    <option value="">Select from history...</option>
+                                </select>
+                            </div>
+                            <div class="bg-doom-mediumgray p-3 rounded border border-doom-border">
+                                <p class="text-xs text-doom-textdim">🎮 <strong>Join & Play:</strong> Connect to an existing multiplayer game</p>
+                            </div>
+                            <button id="joinGameBtn" class="w-full py-2 bg-doom-blue hover:bg-doom-bluelight text-white rounded font-medium transition-colors">Join Game</button>
+                        </div>
+                    </div>
+
+                    <!-- Host Only Panel -->
+                    <div id="dedicatedPanel" class="hidden bg-doom-lightgray rounded-lg border border-doom-border p-5">
+                        <h3 class="text-doom-red text-lg font-medium mb-4 flex items-center gap-2">
+                            <span>🖥️</span> Host Only Configuration
+                        </h3>
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-doom-textdim mb-1">Player Count:</label>
+                                <select id="dedicatedPlayerCount" class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                                    <option value="2">2 Players</option>
+                                    <option value="3">3 Players</option>
+                                    <option value="4" selected>4 Players</option>
+                                    <option value="6">6 Players</option>
+                                    <option value="8">8 Players</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-doom-textdim mb-1">Port:</label>
+                                <input type="number" id="dedicatedPort" value="5029" min="1024" max="65535" class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-doom-textdim mb-1">Game Mode:</label>
+                            <select id="dedicatedGameMode" class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text mb-4">
+                                <option value="">Cooperative</option>
+                                <option value="+altdeath">Deathmatch (Alt)</option>
+                                <option value="+deathmatch">Deathmatch</option>
+                            </select>
+                        </div>
+                        <div class="bg-doom-mediumgray p-3 rounded border border-doom-border mb-4">
+                            <p class="text-xs text-doom-textdim mb-2">🖥️ <strong>Host Only:</strong> Start a server without joining the game yourself</p>
+                            <p class="text-xs text-doom-textdim mb-2">⚠️ You'll need to minimize GZDoom and let it run in background</p>
+                            <p class="text-xs text-doom-textdim">ℹ️ Players connect to: <span id="dedicatedIpDisplay" class="text-doom-text font-mono">Detecting...</span></p>
+                        </div>
+                        <button id="startDedicatedBtn" class="w-full py-2 bg-doom-blue hover:bg-doom-bluelight text-white rounded font-medium transition-colors">Start Host Only</button>
+                    </div>
+
+                    <!-- Multiplayer Settings -->
+                    <div class="bg-doom-lightgray rounded-lg border border-doom-border p-5">
+                        <h3 class="text-doom-red text-lg font-medium mb-4 flex items-center gap-2">
+                            <span>⚙️</span> Multiplayer Options
+                        </h3>
+                        <div class="grid grid-cols-3 gap-4 mb-4">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="extraticMode" class="mr-2">
+                                <label for="extraticMode" class="text-sm text-doom-textdim">Extra Tic Mode</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="nolanMode" class="mr-2">
+                                <label for="nolanMode" class="text-sm text-doom-textdim">No LAN Advertisement</label>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label for="dupFrames" class="text-sm text-doom-textdim">Dup Frames:</label>
+                                <input type="number" id="dupFrames" value="1" min="1" max="4" class="w-16 bg-doom-darkgray border border-doom-border rounded px-1 py-0.5 text-sm text-doom-text">
+                            </div>
+                        </div>
+                        <div class="border-t border-doom-border pt-4">
+                            <button id="killAllGZDoomBtn" class="px-4 py-2 bg-danger hover:bg-dangerhover text-white rounded font-medium transition-colors">Kill All GZDoom Processes</button>
+                            <p class="text-xs text-doom-textdim mt-1">Use this to forcefully close any running GZDoom instances</p>
+                        </div>
+                    </div>
+
+                    <!-- Selected Mods for Multiplayer -->
+                    <div class="bg-doom-lightgray rounded-lg border border-doom-border min-h-80">
+                        <div class="bg-doom-mediumgray p-4 border-b border-doom-border rounded-t-lg flex items-center justify-between">
+                            <h3 class="text-doom-red text-base font-medium">Multiplayer Mod Load Order</h3>
+                            <button id="syncModsBtn" class="px-3 py-1.5 text-xs bg-doom-blue hover:bg-doom-bluelight text-white rounded transition-colors">Sync with Single Player</button>
+                        </div>
+                        <div id="multiplayerMods" class="p-4 overflow-y-auto selected-mods" style="height: calc(100% - 65px);"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="bg-doom-lightgray border-t-2 border-doom-border px-5 py-3 flex items-center justify-end gap-3">
+            <button id="settingsBtn" class="px-4 py-2 bg-doom-blue hover:bg-doom-bluelight text-white rounded transition-colors flex items-center gap-2">
+                <i class="ph-fill ph-gear"></i>
+                Settings
+            </button>
+            <button id="launchBtn" class="px-6 py-2 bg-doom-red hover:bg-doom-darkred text-white rounded font-medium transition-colors flex items-center gap-2">
+                <i class="ph-fill ph-play"></i>
+                Launch GZDoom
+            </button>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="fixed inset-0 bg-black bg-opacity-70 hidden items-center justify-center z-50">
+        <div class="bg-doom-mediumgray border border-doom-border rounded-lg w-[600px] max-h-[90vh] overflow-y-auto">
+            <div class="bg-doom-lightgray p-4 border-b border-doom-border flex items-center justify-between">
+                <h3 class="text-doom-red font-medium">Settings</h3>
+                <button id="closeModalBtn" class="px-2 py-1 text-xs bg-doom-border hover:bg-gray-600 text-white rounded transition-colors">×</button>
+            </div>
+            <div class="p-5 space-y-6">
+                <!-- Core Configuration -->
+                <div class="bg-doom-lightgray p-4 rounded-lg border border-doom-border">
+                    <h4 class="text-doom-red text-sm font-medium mb-4 pb-1 border-b border-doom-border">Core Configuration</h4>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-doom-textdim mb-1">GZDoom Path:</label>
+                            <div class="flex gap-1">
+                                <input type="text" id="gzdoomPath" readonly class="flex-1 bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                                <button id="selectGZDoomBtn" class="px-2 py-1.5 text-xs bg-doom-border hover:bg-gray-600 text-white rounded transition-colors">Browse</button>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-doom-textdim mb-1">IWAD Directory:</label>
+                            <div class="flex gap-1">
+                                <input type="text" id="iwadDirectory" readonly class="flex-1 bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                                <button id="selectIWADDirBtn" class="px-2 py-1.5 text-xs bg-doom-border hover:bg-gray-600 text-white rounded transition-colors">Browse</button>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-doom-textdim mb-1">Select IWAD:</label>
+                            <select id="iwadSelect" class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                                <option value="">Select an IWAD...</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-doom-mediumgray p-2 rounded border border-doom-border text-xs text-doom-textdim">
+                            <strong>Legacy IWAD Path (optional):</strong>
+                            <div class="flex gap-1 mt-1">
+                                <input type="text" id="iwadPath" readonly class="flex-1 bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                                <button id="selectIWADBtn" class="px-2 py-1.5 text-xs bg-doom-border hover:bg-gray-600 text-white rounded transition-colors">Browse</button>
+                            </div>
+                            <p class="mt-1 text-xs opacity-75">For single file selection (will be used if no IWAD is selected from directory)</p>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-doom-textdim mb-1">Mod Directory:</label>
+                            <div class="flex gap-1">
+                                <input type="text" id="modDirectory" readonly class="flex-1 bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                                <button id="selectModDirBtn" class="px-2 py-1.5 text-xs bg-doom-border hover:bg-gray-600 text-white rounded transition-colors">Browse</button>
+                            </div>
+                        </div>
+                        
+                        <button id="scanModsBtn" class="w-full py-2 bg-doom-blue hover:bg-doom-bluelight text-white rounded font-medium transition-colors">Scan for Mods</button>
+                    </div>
+                </div>
+                
+                <!-- Advanced Configuration -->
+                <div class="bg-doom-lightgray p-4 rounded-lg border border-doom-border">
+                    <h4 class="text-doom-red text-sm font-medium mb-4 pb-1 border-b border-doom-border">Advanced Configuration</h4>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-doom-textdim mb-1">Save Directory:</label>
+                            <div class="flex gap-1">
+                                <input type="text" id="saveDir" class="flex-1 bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                                <button id="selectSaveDirBtn" class="px-2 py-1.5 text-xs bg-doom-border hover:bg-gray-600 text-white rounded transition-colors">Browse</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-doom-textdim mb-1">Config File:</label>
+                            <div class="flex gap-1">
+                                <input type="text" id="configFile" class="flex-1 bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text">
+                                <button id="selectConfigFileBtn" class="px-2 py-1.5 text-xs bg-doom-border hover:bg-gray-600 text-white rounded transition-colors">Browse</button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="showBuiltinLauncher" class="w-4 h-4 bg-doom-darkgray border border-doom-border rounded">
+                            <label for="showBuiltinLauncher" class="text-sm font-medium text-doom-textdim">Show built-in ZDoom launcher after launching</label>
+                        </div>
+                        
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="nostartup" class="w-4 h-4 bg-doom-darkgray border border-doom-border rounded">
+                            <label for="nostartup" class="text-sm font-medium text-doom-textdim">Disable intro screens and cutscenes (-nostartup)</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end gap-2 pt-3">
+                    <button id="saveSettingsBtn" class="px-4 py-2 bg-doom-red hover:bg-doom-darkred text-white rounded transition-colors">Save Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mod Edit Modal -->
+    <div id="modEditModal" class="fixed inset-0 bg-black bg-opacity-70 hidden items-center justify-center z-50">
+        <div class="bg-doom-mediumgray border border-doom-border rounded-lg w-[700px] max-h-[90vh] overflow-y-auto">
+            <div class="bg-doom-lightgray p-4 border-b border-doom-border flex items-center justify-between">
+                <h3 id="modEditTitle" class="text-doom-red font-medium">Edit Mod Information</h3>
+                <button id="closeModEditBtn" class="px-2 py-1 text-xs bg-doom-border hover:bg-gray-600 text-white rounded transition-colors">×</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-doom-textdim mb-1">Custom Title:</label>
+                    <input type="text" id="modTitle" placeholder="Display name (leave empty to use filename)" class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text placeholder-doom-textdim">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-doom-textdim mb-1">Description:</label>
+                    <textarea id="modDescription" placeholder="Mod description..." rows="3" class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text placeholder-doom-textdim resize-y"></textarea>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-doom-textdim mb-1">Author:</label>
+                        <input type="text" id="modAuthor" placeholder="Author name..." class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text placeholder-doom-textdim">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-doom-textdim mb-1">Version:</label>
+                        <input type="text" id="modVersion" placeholder="1.0" class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text placeholder-doom-textdim">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-doom-textdim mb-1">Categories:</label>
+                    <div id="categoryCheckboxes" class="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto p-2 bg-doom-darkgray border border-doom-border rounded"></div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-doom-textdim mb-1">Tags (comma-separated):</label>
+                        <input type="text" id="modTags" placeholder="tag1, tag2, tag3..." class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text placeholder-doom-textdim">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-doom-textdim mb-1">Rating:</label>
+                        <div class="flex items-center gap-3">
+                            <input type="range" id="modRating" min="0" max="5" step="0.5" value="0" class="flex-1">
+                            <span id="ratingValue" class="text-doom-yellow text-sm">0</span>
+                            <span class="text-doom-yellow">⭐</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-doom-textdim mb-1">Preview Image:</label>
+                    <div class="space-y-3">
+                        <div id="modImagePreview" class="hidden">
+                            <div class="relative inline-block">
+                                <img id="modPreviewImg" src="" alt="Mod preview" class="max-w-full max-h-48 rounded border border-doom-border">
+                                <button id="removeModImageBtn" type="button" class="absolute top-1 right-1 w-6 h-6 bg-red-600 hover:bg-red-700 text-white rounded-full flex items-center justify-center text-xs transition-colors">×</button>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="file" id="modImageInput" accept="image/*" class="hidden">
+                            <button id="selectModImageBtn" type="button" class="px-3 py-1.5 text-sm bg-doom-blue hover:bg-doom-bluelight text-white rounded transition-colors">Select Image</button>
+                            <span id="modImageStatus" class="text-xs text-doom-textdim flex items-center"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-doom-textdim mb-1">Notes:</label>
+                    <textarea id="modNotes" placeholder="Personal notes about this mod..." rows="3" class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text placeholder-doom-textdim resize-y"></textarea>
+                </div>
+                
+                <div class="flex justify-end gap-2 pt-3">
+                    <button id="cancelModEditBtn" class="px-4 py-2 bg-doom-border hover:bg-gray-600 text-white rounded transition-colors">Cancel</button>
+                    <button id="saveModBtn" class="px-4 py-2 bg-doom-red hover:bg-doom-darkred text-white rounded transition-colors">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Management Modal -->
+    <div id="categoryModal" class="fixed inset-0 bg-black bg-opacity-70 hidden items-center justify-center z-50">
+        <div class="bg-doom-mediumgray border border-doom-border rounded-lg w-[500px] max-h-[80vh] overflow-y-auto">
+            <div class="bg-doom-lightgray p-4 border-b border-doom-border flex items-center justify-between">
+                <h3 class="text-doom-red font-medium">Manage Categories</h3>
+                <button id="closeCategoryModalBtn" class="px-2 py-1 text-xs bg-doom-border hover:bg-gray-600 text-white rounded transition-colors">×</button>
+            </div>
+            <div class="p-5">
+                <div id="categoryList" class="space-y-2 max-h-48 overflow-y-auto mb-5"></div>
+                <div class="border-t border-doom-border pt-4">
+                    <h4 class="text-doom-red text-sm font-medium mb-3">Add New Category</h4>
+                    <div class="grid grid-cols-2 gap-3 mb-3">
+                        <div>
+                            <label class="block text-xs text-doom-textdim mb-1">Name:</label>
+                            <input type="text" id="newCategoryName" placeholder="Category name..." class="w-full bg-doom-darkgray border border-doom-border rounded px-2 py-1.5 text-sm text-doom-text placeholder-doom-textdim">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-doom-textdim mb-1">Color:</label>
+                            <input type="color" id="newCategoryColor" value="#ff6b35" class="w-full h-8 bg-doom-darkgray border border-doom-border rounded">
+                        </div>
+                    </div>
+                    <button id="addCategoryBtn" class="w-full py-2 bg-doom-red hover:bg-doom-darkred text-white rounded transition-colors">Add Category</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Batch Edit Modal -->
+    <div id="batchEditModal" class="fixed inset-0 bg-black bg-opacity-70 hidden items-center justify-center z-50">
+        <div class="bg-doom-mediumgray border border-doom-border rounded-lg w-[500px] max-h-[80vh] overflow-y-auto">
+            <div class="bg-doom-lightgray p-4 border-b border-doom-border flex items-center justify-between">
+                <h3 class="text-doom-red font-medium">Batch Edit Mods</h3>
+                <button id="closeBatchEditBtn" class="px-2 py-1 text-xs bg-doom-border hover:bg-gray-600 text-white rounded transition-colors">×</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-doom-textdim mb-2">Select Categories to Apply:</label>
+                    <div id="batchCategoryCheckboxes" class="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto p-2 bg-doom-darkgray border border-doom-border rounded"></div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-doom-textdim mb-2">Selected Mods:</label>
+                    <div id="selectedModsList" class="max-h-36 overflow-y-auto bg-doom-darkgray border border-doom-border rounded p-2"></div>
+                </div>
+                
+                <div class="flex justify-end gap-2 pt-3">
+                    <button id="cancelBatchBtn" class="px-4 py-2 bg-doom-border hover:bg-gray-600 text-white rounded transition-colors">Cancel</button>
+                    <button id="applyBatchBtn" class="px-4 py-2 bg-doom-red hover:bg-doom-darkred text-white rounded transition-colors">Apply to Selected</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="components.js"></script>
+    <script src="modules/multiplayerUI.js"></script>
+    <script src="modules/modManagerCore.js"></script>
+    <script src="renderer.js"></script>
+
+    <style>
+    .drag-region {
+        -webkit-app-region: drag;
+    }
+    .no-drag {
+        -webkit-app-region: no-drag;
+    }
+    .known-iwad {
+        font-weight: bold;
+        color: #ff6b35;
+    }
+    @keyframes rotate-skull {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    .launch-btn-launching {
+        background-color: #8b5a2b !important;
+        cursor: not-allowed !important;
+    }
+    .launch-btn-launching:hover {
+        background-color: #8b5a2b !important;
+    }
+    .rotating-skull {
+        animation: rotate-skull 1s linear infinite;
+        display: inline-block;
+    }
+    </style>
+</body>
+</html>

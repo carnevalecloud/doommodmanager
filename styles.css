@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --color-doom-red: #dc2626;
+  --color-doom-darkred: #7f1d1d;
+  --color-doom-darkgray: #1a1a1a;
+  --color-doom-mediumgray: #2a2a2a;
+  --color-doom-lightgray: #3a3a3a;
+  --color-doom-border: #555555;
+  --color-doom-text: #e0e0e0;
+  --color-doom-textdim: #aaaaaa;
+  --color-doom-blue: #4a9eff;
+  --color-doom-bluelight: #3a8eef;
+  --color-doom-green: #4caf50;
+  --color-doom-greenlight: #2ecc71;
+  --color-doom-yellow: #f39c12;
+  --color-doom-purple: #9b59b6;
+  --color-doom-teal: #1abc9c;
+  --color-doom-gray: #95a5a6;
+  --color-danger: #dc3545;
+  --color-dangerhover: #c82333;
+}
+
+/* Custom scrollbar styles */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: theme(colors.doom.mediumgray);
+}
+
+::-webkit-scrollbar-thumb {
+  background: theme(colors.doom.border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #666;
+}
+
+/* Drag and drop styles */
+.drag-over {
+  background: theme(colors.doom.green) !important;
+  border-color: theme(colors.doom.green) !important;
+}
+
+/* Batch selection styles */
+.batch-selection {
+  border: 2px solid theme(colors.doom.red) !important;
+  background: rgba(255, 107, 53, 0.1) !important;
+}
+
+/* Mod item hover effects */
+.mod-item:hover .mod-edit-btn,
+.mod-item:hover .remove-btn,
+.mod-item:hover .add-btn {
+  opacity: 1;
+}
+
+.mod-edit-btn,
+.remove-btn,
+.add-btn {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+/* Loading spinner animation */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Focus ring utilities */
+.focus-ring {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.5);
+}

@@ -1,0 +1,34 @@
+{
+  "name": "doommodmanager",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "start": "npm run build:css && electron .",
+    "build:windows": "electron-builder --win",
+    "dev": "npm run build:css && electron . --dev",
+    "build:css": "npx tailwindcss -i styles.css -o dist/styles.css",
+    "watch:css": "npx tailwindcss -i styles.css -o dist/styles.css --watch",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "build": {
+    "appId": "com.carnevale.doommodmanager",
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    }
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.12",
+    "electron": "^37.3.1",
+    "electron-builder": "^26.0.12",
+    "tailwindcss": "^4.1.12"
+  },
+  "dependencies": {
+    "chokidar": "^4.0.3"
+  }
+}
